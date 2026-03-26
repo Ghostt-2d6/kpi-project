@@ -1,0 +1,16 @@
+Metadata-Version: 2.4
+Name: pc_builder
+Version: 0.1.0
+Summary: Десктопний застосунок для конфігурації ПК
+Author: Viktor Zazulia
+Classifier: Programming Language :: Python :: 3
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE.txt
+Requires-Dist: beautifulsoup4>=4.12.0
+Requires-Dist: requests>=2.31.0
+Requires-Dist: customtkinter>=5.2.0
+Requires-Dist: aiohttp>=3.9.0
+Dynamic: license-file
