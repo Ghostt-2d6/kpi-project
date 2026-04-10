@@ -9,5 +9,8 @@ src/pc_builder.egg-info/requires.txt
 src/pc_builder.egg-info/top_level.txt
 src/pc_builder/db/__init__.py
 src/pc_builder/db/database.py
+src/pc_builder/parsers/__init__.py
+src/pc_builder/parsers/base_parser.py
 src/pc_builder/utils/__init__.py
 src/pc_builder/utils/logger.py
+src/pc_builder/utils/proxy.py
