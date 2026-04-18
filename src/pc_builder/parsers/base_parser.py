@@ -30,6 +30,8 @@ class BaseParser:
     def html_to_items_generator(self, html: str) -> Iterator[Dict[str, Any]]:
         soup = BeautifulSoup(html, "html.parser")
         items = soup.find_all("table", class_="model-short-block")
+        
+        print(f"[{self.category_name}] Знайдено товарів на сторінці: {len(items)}")
 
         for i in items:
             name_tag = i.find("span", class_="u")
