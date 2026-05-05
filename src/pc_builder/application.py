@@ -4,6 +4,7 @@ import asyncio
 import threading
 from datetime import datetime
 import customtkinter as ctk
+from .utils.event_emitter import EventEmitter
 
 from .db.database import DatabaseManager
 from .core.compatibility import CompatibilityChecker
@@ -35,6 +36,10 @@ class PCBuilderApp(ctk.CTk):
 
         self.db = DatabaseManager()
         self.compatibility = CompatibilityChecker(self.db)
+
+        self.emitter = EventEmitter()
+        self.emitter.on("category_done", self.on_category_parsed)
+        self.emitter.on("parsing_complete", self.on_parsing_complete)
         
         self.selected_components = {}  # {category: external_number}
         self.components_ui = {}        # {category: combobox_widget}
@@ -113,7 +118,8 @@ class PCBuilderApp(ctk.CTk):
         def run_parser():
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
-            manager = ScrapingManager(self.db)
+
+            manager = ScrapingManager(self.db, self.emitter)
             manager.schedule_all_background()
             
             async def process_all():
@@ -121,6 +127,8 @@ class PCBuilderApp(ctk.CTk):
                     await manager.run_lowest_priority()
                     
             loop.run_until_complete(process_all())
+
+            self.emitter.emit("parsing_complete")
             
             self.after(0, lambda: self.db_status_label.configure(text="Статус: Базу успішно оновлено!", text_color="green"))
             
@@ -259,6 +267,17 @@ class PCBuilderApp(ctk.CTk):
         self.warnings_text.configure(state="normal")
         self.warnings_text.insert("end", "\nПресет успішно збережено!")
         self.warnings_text.configure(state="disabled")
+
+    def on_category_parsed(self, category_name):
+        text_name = CATEGORIES.get(category_name, category_name)
+        self.after(0, lambda: self.db_status_label.configure(
+            text=f"Статус: Оновлено категорію '{text_name}'...", text_color="orange"
+        ))
+
+    def on_parsing_complete(self):
+        self.after(0, lambda: self.db_status_label.configure(
+            text="Статус: Базу успішно оновлено!", text_color="green"
+        ))
 
     def refresh_presets_list(self):
         for widget in self.presets_scroll.winfo_children():

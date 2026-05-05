@@ -4,6 +4,7 @@ from ..utils.logger import with_logging
 from ..utils.proxy import AuthProxy
 from ..utils.priority_queue import BiDirectionalPriorityQueue
 from ..db.database import DatabaseManager
+from ..utils.event_emitter import EventEmitter
 
 from .component_parsers import (
     AccParser, CaseParser, ClrParser, CpuParser, GpuParser, HddParser, 
@@ -12,10 +13,11 @@ from .component_parsers import (
 )
 
 class ScrapingManager:
-    def __init__(self, db_manager: DatabaseManager):
+    def __init__(self, db_manager: DatabaseManager, emitter: EventEmitter | None = None):
         self.db = db_manager
         self.proxy = AuthProxy()
         self.queue = BiDirectionalPriorityQueue()
+        self.emitter = emitter or EventEmitter()
         
         self.parsers_map = {
             "acc": AccParser, "case": CaseParser, "clr": ClrParser, "cpu": CpuParser,
@@ -50,3 +52,5 @@ class ScrapingManager:
         if parser_class:
             parser_instance = parser_class(self.db, self.proxy)
             await parser_instance.run()
+            
+            self.emitter.emit("category_done", parser_instance.category_name)
